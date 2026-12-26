@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#101611" />
-  <title>Emberfall — Auto Chess</title>
+  <meta name="theme-color" content="#080b1b" />
+  <meta name="description" content="Emberfall: a tactical auto-battler above the clouds." />
+  <title>Emberfall — Riftbound Auto Chess</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Marcellus&display=swap" rel="stylesheet">
@@ -14,10 +15,10 @@
   <main class="game-shell">
     <header class="topbar">
       <a class="brand" href="#" aria-label="Emberfall home">
-        <span class="brand-mark">✦</span><span>EMBERFALL<small>TACTICAL CONVERGENCE</small></span>
+        <span class="brand-mark">✧</span><span>EMBERFALL<small>RIFTBOUND AUTO CHESS</small></span>
       </a>
-      <div class="season-tag"><span class="live-dot"></span> THE ASHEN CROWN <i>•</i> SEASON 01</div>
-      <div class="top-actions"><button class="icon-button" id="soundBtn" title="Toggle sound">♫</button><button class="icon-button" id="helpBtn" title="How to play">?</button><div class="profile"><span class="avatar">♙</span><span>WAYFARER<small>RANK · BRONZE III</small></span><b>⌄</b></div></div>
+      <div class="season-tag"><span class="live-dot"></span> THE ASTRAL CONFLUENCE <i>•</i> SEASON 01</div>
+      <div class="top-actions"><button class="icon-button" id="soundBtn" title="Toggle sound">♫</button><button class="icon-button" id="helpBtn" title="How to play">?</button><div class="profile"><span class="avatar">✦</span><span>WAYFARER<small>RANK · BRONZE III</small></span><b>⌄</b></div></div>
     </header>
 
     <section class="arena-layout">
@@ -26,10 +27,11 @@
           <div class="eyebrow">CURRENT ENCOUNTER</div>
           <div class="round-number"><span id="roundNum">01</span><div><b id="phaseText">PREPARATION</b><small id="roundFlavor">Whispering Glade</small></div></div>
           <div class="round-progress"><span id="phaseProgress"></span></div>
-          <div class="clock-row"><span>◷ &nbsp;<b id="timerText">30</b> sec</span><span class="round-type" id="roundType">PVE · CREEPS</span></div>
+          <div class="clock-row"><span>◷ &nbsp;<b id="timerText">30</b> sec</span><span class="round-type" id="roundType">PVE · RIFT CREW</span></div>
+          <label class="mode-picker">MATCH <select id="modeSelect" aria-label="Match mode"><option value="normal">NORMAL</option><option value="quick">QUICK</option><option value="endless">ENDLESS</option></select></label>
         </div>
         <div class="player-card panel">
-          <div class="player-heading"><span class="portrait">♜</span><div><b>Wayfarer</b><small>YOU · <span id="playerLevel">LV. 3</span></small></div><strong id="playerHealth">♥ 100</strong></div>
+          <div class="player-heading"><span class="portrait">✦</span><div><b>Wayfarer</b><small>YOU · <span id="playerLevel">LV. 3</span></small></div><strong id="playerHealth">♥ 100</strong></div>
           <div class="xp-row"><span>XP</span><div class="xp-track"><i id="xpFill"></i></div><small id="xpText">0 / 4</small><button id="buyXpBtn" class="xp-buy" title="Buy 4 XP (5 gold)">＋</button></div>
         </div>
         <div class="economy panel">
@@ -42,7 +44,7 @@
       </aside>
 
       <section class="battlefield-area">
-        <div class="battle-topline"><div><span class="eyebrow">BATTLEFIELD</span><h1>Whispering Glade</h1></div><div class="board-actions"><div class="unit-cap"><span>♟</span> <b id="unitCount">0</b><span class="cap-slash">/</span><span id="unitCap">3</span><small>UNITS</small></div><button id="undoBtn" class="subtle-button" title="Return selected unit to the bench">↶ <span>RECALL</span></button></div></div>
+        <div class="battle-topline"><div><span class="eyebrow">FLOATING RIFT ARENA</span><h1 id="arenaName">The Astral Confluence</h1></div><div class="board-actions"><div class="unit-cap"><span>✦</span> <b id="unitCount">0</b><span class="cap-slash">/</span><span id="unitCap">3</span><small>UNITS</small></div><button id="undoBtn" class="subtle-button" title="Return selected unit to the bench">↶ <span>RECALL</span></button><button id="sellBtn" class="subtle-button sell-button" title="Sell selected creature">◈ <span>SELL</span></button><button id="speedBtn" class="subtle-button speed-button" aria-pressed="false" title="Toggle battle speed">▶ ×1</button></div></div>
         <div class="board-frame">
           <div class="board-rune rune-a">✧</div><div class="board-rune rune-b">✧</div>
           <div class="board-label enemy-label"><i></i> ENEMY TERRITORY</div>
@@ -54,9 +56,9 @@
         </div>
         <div class="combat-log" id="combatLog"><span class="log-icon">✦</span><span id="logText">The mists are quiet. Assemble your squad before the creatures arrive.</span></div>
         <div class="shop-section">
-          <div class="shop-heading"><div><span class="eyebrow">RECRUITMENT</span><h2>Choose your heroes</h2></div><button id="rerollBtn" class="reroll-button"><span>⟳</span> REROLL <b>2 ◈</b></button></div>
+          <div class="shop-heading"><div><span class="eyebrow">RIFT MARKET · 5 OFFERS</span><h2>Recruit your constellation</h2></div><div class="shop-tools"><button id="lockBtn" class="subtle-button lock-button" aria-pressed="false" title="Lock shop offers">◇ <span>LOCK</span></button><button id="rerollBtn" class="reroll-button"><span>⟳</span> REROLL <b>2 ◈</b></button></div></div>
           <div id="shop" class="shop"></div>
-          <div class="shop-bottom"><span>✦ &nbsp; Drag a hero onto the board or tap to recruit</span><button id="startBtn" class="start-button"><span class="start-icon">⚔</span><span id="startButtonText">BEGIN BATTLE</span><b>→</b></button></div>
+          <div class="shop-bottom"><span>✦ &nbsp; Tap to recruit · three copies ascend to ★★</span><button id="openShopBtn" class="subtle-button open-shop-button">MARKET <b>↗</b></button><button id="startBtn" class="start-button"><span class="start-icon">⚔</span><span id="startButtonText">BEGIN BATTLE</span><b>→</b></button></div>
         </div>
       </section>
 
