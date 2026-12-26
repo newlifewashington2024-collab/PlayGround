@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#101611" />
+  <title>Emberfall — Auto Chess</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Marcellus&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="game-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Emberfall home">
+        <span class="brand-mark">✦</span><span>EMBERFALL<small>TACTICAL CONVERGENCE</small></span>
+      </a>
+      <div class="season-tag"><span class="live-dot"></span> THE ASHEN CROWN <i>•</i> SEASON 01</div>
+      <div class="top-actions"><button class="icon-button" id="soundBtn" title="Toggle sound">♫</button><button class="icon-button" id="helpBtn" title="How to play">?</button><div class="profile"><span class="avatar">♙</span><span>WAYFARER<small>RANK · BRONZE III</small></span><b>⌄</b></div></div>
+    </header>
+
+    <section class="arena-layout">
+      <aside class="left-rail">
+        <div class="round-card panel">
+          <div class="eyebrow">CURRENT ENCOUNTER</div>
+          <div class="round-number"><span id="roundNum">01</span><div><b id="phaseText">PREPARATION</b><small id="roundFlavor">Whispering Glade</small></div></div>
+          <div class="round-progress"><span id="phaseProgress"></span></div>
+          <div class="clock-row"><span>◷ &nbsp;<b id="timerText">30</b> sec</span><span class="round-type" id="roundType">PVE · CREEPS</span></div>
+        </div>
+        <div class="player-card panel">
+          <div class="player-heading"><span class="portrait">♜</span><div><b>Wayfarer</b><small>YOU · <span id="playerLevel">LV. 3</span></small></div><strong id="playerHealth">♥ 100</strong></div>
+          <div class="xp-row"><span>XP</span><div class="xp-track"><i id="xpFill"></i></div><small id="xpText">0 / 4</small><button id="buyXpBtn" class="xp-buy" title="Buy 4 XP (5 gold)">＋</button></div>
+        </div>
+        <div class="economy panel">
+          <div class="economy-title"><span>YOUR ECONOMY</span><span class="coin">◈</span></div>
+          <div class="gold-value"><span id="goldValue">10</span><small>GOLD</small></div>
+          <div class="economy-breakdown"><div><span>Round income</span><b>+5</b></div><div><span>Interest <i>(every 10)</i></span><b id="interestValue">+1</b></div><div><span>Win streak</span><b id="streakValue">+0</b></div></div>
+        </div>
+        <div class="traits-panel panel"><div class="section-title">ACTIVE SYNERGIES <span id="synergyCount">0</span></div><div id="synergies" class="synergies"><div class="empty-trait">Deploy heroes to awaken<br>their ancient bonds.</div></div></div>
+        <div class="tip-card"><span>✦</span><div><b>FIELD GUIDE</b><p>Three matching heroes combine into a stronger <strong>2★</strong> champion.</p></div></div>
+      </aside>
+
+      <section class="battlefield-area">
+        <div class="battle-topline"><div><span class="eyebrow">BATTLEFIELD</span><h1>Whispering Glade</h1></div><div class="board-actions"><div class="unit-cap"><span>♟</span> <b id="unitCount">0</b><span class="cap-slash">/</span><span id="unitCap">3</span><small>UNITS</small></div><button id="undoBtn" class="subtle-button" title="Return selected unit to the bench">↶ <span>RECALL</span></button></div></div>
+        <div class="board-frame">
+          <div class="board-rune rune-a">✧</div><div class="board-rune rune-b">✧</div>
+          <div class="board-label enemy-label"><i></i> ENEMY TERRITORY</div>
+          <div id="board" class="board" aria-label="Battle board"></div>
+          <div class="board-label ally-label"><i></i> YOUR TERRITORY</div>
+          <div class="bench-row"><span class="bench-label">BENCH</span><div id="bench" class="bench" aria-label="Reserve bench"></div></div>
+          <div id="battleBanner" class="battle-banner hidden"><span class="banner-spark">✦</span><div><b id="bannerTitle">VICTORY</b><small id="bannerSub">The glade is yours</small></div><button id="nextRoundBtn">CONTINUE <span>→</span></button></div>
+          <div class="board-footer"><span><i class="legend-dot ally-dot"></i> YOUR SQUAD</span><span><i class="legend-dot enemy-dot"></i> WILD CREATURES</span><span class="drag-hint">DRAG TO REPOSITION</span></div>
+        </div>
+        <div class="combat-log" id="combatLog"><span class="log-icon">✦</span><span id="logText">The mists are quiet. Assemble your squad before the creatures arrive.</span></div>
+        <div class="shop-section">
+          <div class="shop-heading"><div><span class="eyebrow">RECRUITMENT</span><h2>Choose your heroes</h2></div><button id="rerollBtn" class="reroll-button"><span>⟳</span> REROLL <b>2 ◈</b></button></div>
+          <div id="shop" class="shop"></div>
+          <div class="shop-bottom"><span>✦ &nbsp; Drag a hero onto the board or tap to recruit</span><button id="startBtn" class="start-button"><span class="start-icon">⚔</span><span id="startButtonText">BEGIN BATTLE</span><b>→</b></button></div>
+        </div>
+      </section>
+
+      <aside class="right-rail">
+        <div class="opponents-head"><span class="eyebrow">RIFT CHALLENGERS</span><button class="dots">···</button></div>
+        <div id="opponents" class="opponents"></div>
+        <div class="leaderboard panel"><div class="section-title">RIFT STANDINGS <span>↗</span></div><div class="standings-row"><b class="rank current">1</b><span class="mini-avatar you">♙</span><span class="standing-name">Wayfarer <small>YOU</small></span><b id="standingHealth">100</b></div><div class="standings-row"><b class="rank">2</b><span class="mini-avatar">♟</span><span class="standing-name">Mosskin <small>WILD</small></span><b>92</b></div><div class="standings-row"><b class="rank">3</b><span class="mini-avatar">♟</span><span class="standing-name">Ash Warden <small>WILD</small></span><b>88</b></div><div class="standings-row"><b class="rank">4</b><span class="mini-avatar">♟</span><span class="standing-name">Thornling <small>WILD</small></span><b>77</b></div></div>
+        <div class="mission-card"><div class="mission-icon">♢</div><span class="eyebrow">DAILY QUEST</span><h3>First Steps</h3><p>Win 2 battles in the Rift.</p><div class="quest-progress"><i id="questFill"></i></div><small><b id="questWins">0</b> / 2 WINS <span>+15 ◈</span></small></div>
+        <button id="guideBtn" class="guide-button"><span>⌘</span> HOW TO PLAY <b>→</b></button>
+      </aside>
+    </section>
+    <div id="toast" class="toast" aria-live="polite"></div>
+    <div id="modal" class="modal hidden"><div class="modal-card"><button id="closeModal" class="modal-close">×</button><span class="eyebrow">FIELD GUIDE</span><h2>Win the Rift</h2><p>Build a squad, position your heroes, then watch them battle automatically.</p><div class="guide-steps"><div><b>01</b><span><strong>Recruit</strong>Spend gold on heroes. Reroll the shop for 2 gold.</span></div><div><b>02</b><span><strong>Deploy</strong>Tap a hero, then tap a green tile. Your squad limit grows with XP.</span></div><div><b>03</b><span><strong>Combine</strong>Three copies of the same hero merge into a powerful 2★ unit.</span></div><div><b>04</b><span><strong>Win</strong>Survive each encounter. Earn gold, interest, and quest rewards.</span></div></div><button id="gotItBtn" class="start-button modal-cta">GOT IT <b>→</b></button></div></div>
+    <script src="game.js"></script>
+  </main>
+</body>
+</html>
