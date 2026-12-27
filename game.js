@@ -13,11 +13,11 @@ const HEROES = [
   {id:'nox',name:'Nox, Graveweaver',emoji:'💀',role:'NECROMANCER',race:'Umbral',class:'Mystic',trait:'Umbral',icon:'☾',cost:3,color:'#c293e6',glow:'#67477f',hp:145,atk:37,range:3,speed:2}
 ];
 const ENEMIES = [
-  {name:'Cloudrift Wisp',emoji:'🔮',hp:105,atk:16,range:2,color:'#7be8f0'},
-  {name:'Shardling',emoji:'💠',hp:150,atk:22,range:1,color:'#88f0d7'},
-  {name:'Rift Imp',emoji:'👹',hp:115,atk:26,range:1,color:'#ff8c9a'},
-  {name:'Ashwing Stalker',emoji:'🦎',hp:180,atk:28,range:1,color:'#ffba78'},
-  {name:'Dusk Moth',emoji:'🦋',hp:145,atk:31,range:3,color:'#bd9aff'}
+  {id:'cloudrift-wisp',name:'Cloudrift Wisp',emoji:'🔮',hp:105,atk:16,range:2,color:'#7be8f0'},
+  {id:'shardling',name:'Shardling',emoji:'💠',hp:150,atk:22,range:1,color:'#88f0d7'},
+  {id:'rift-imp',name:'Rift Imp',emoji:'👹',hp:115,atk:26,range:1,color:'#ff8c9a'},
+  {id:'ashwing-stalker',name:'Ashwing Stalker',emoji:'🦎',hp:180,atk:28,range:1,color:'#ffba78'},
+  {id:'dusk-moth',name:'Dusk Moth',emoji:'🦋',hp:145,atk:31,range:3,color:'#bd9aff'}
 ];
 const $ = id => document.getElementById(id);
 const state = {gold:10,round:1,health:100,level:3,xp:0,xpNeed:4,units:[],bench:[],shop:[],selected:null,phase:'prep',prepTime:30,prepLimit:30,turn:0,streak:0,wins:0,toastTimer:null,combatTimer:null,prepTimer:null,enemySequence:0,sound:false,shopLocked:false,battleSpeed:1,mode:'normal'};
@@ -34,8 +34,19 @@ function pickShop(){
   const pool=HEROES.filter(h=>h.cost<=maxCost);
   state.shop=Array.from({length:5},()=>{let weight=Math.random();let tier=weight<.52?1:weight<.82?2:weight<.96?3:4;let available=pool.filter(h=>h.cost===tier);if(!available.length)available=pool;return available[Math.floor(Math.random()*available.length)];});
 }
+function creatureMarkup(id,star=1,enlarge=false){
+  const variant=id||'clank';
+  return `<span class="creature-model model-${variant} star-${star} ${enlarge?'model-large':''}" aria-hidden="true">
+    <i class="aura"></i><i class="shadow"></i><i class="wing wing-l"></i><i class="wing wing-r"></i>
+    <i class="horn horn-l"></i><i class="horn horn-r"></i><i class="ear ear-l"></i><i class="ear ear-r"></i>
+    <i class="head"><b class="eye eye-l"></b><b class="eye eye-r"></b><b class="face-mark"></b></i>
+    <i class="neck"></i><i class="torso"><b class="core"></b><b class="chest-mark"></b></i>
+    <i class="arm arm-l"><b class="hand"></b></i><i class="arm arm-r"><b class="hand"></b></i>
+    <i class="cape"></i><i class="leg leg-l"><b class="foot"></b></i><i class="leg leg-r"><b class="foot"></b></i>
+  </span>`;
+}
 function renderShop(){
-  $('shop').innerHTML=state.shop.map((h,i)=>`<article class="shop-card ${h.sold?'sold':''}" data-shop="${i}" style="--glow:${h.glow}"><div class="shop-top"><span>${h.role}</span><span class="shop-role">${h.trait}</span></div><div class="shop-art" style="--glow:${h.glow}">${h.emoji}</div><h3>${h.name}</h3><div class="shop-bottomline"><span>✦ ${h.cost} GOLD</span><span class="shop-price"><span>◈</span> ${h.cost}</span></div></article>`).join('');
+  $('shop').innerHTML=state.shop.map((h,i)=>`<article class="shop-card ${h.sold?'sold':''}" data-shop="${i}" style="--glow:${h.glow};--unit-color:${h.color}"><div class="shop-top"><span>${h.role}</span><span class="shop-role">${h.trait}</span></div><div class="shop-art">${creatureMarkup(h.id,1,true)}</div><h3>${h.name}</h3><div class="shop-bottomline"><span>✦ ${h.cost} GOLD</span><span class="shop-price"><span>◈</span> ${h.cost}</span></div></article>`).join('');
   document.querySelectorAll('.shop-card:not(.sold)').forEach(card=>card.addEventListener('click',()=>buyHero(Number(card.dataset.shop))));
 }
 function renderBoard(){
@@ -59,7 +70,8 @@ function unitElement(u){
   const el=document.createElement('div');el.className=`unit ${u.team==='enemy'?'enemy-unit':''} ${state.selected===u.uid?'selected':''}`;el.style.setProperty('--unit-color',u.color||'#bc866b');el.style.setProperty('--unit-glow',u.glow||'#674a3a');
   if(u.team==='ally'){el.draggable=state.phase==='prep';el.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',String(u.uid));state.selected=u.uid;});el.addEventListener('click',e=>{e.stopPropagation();if(state.phase==='prep'){state.selected=u.uid;renderBoard();}});}
   const stars='★'.repeat(u.star||1);const hp=Math.max(0,Math.round((u.hp/u.maxHp)*100));
-  el.innerHTML=`<span class="unit-stars">${stars}</span><span class="unit-emoji">${u.emoji}</span><span class="unit-name">${u.name}</span><span class="health-track"><i style="width:${hp}%"></i></span>`;
+  el.dataset.uid=u.uid;
+  el.innerHTML=`<span class="unit-stars">${stars}</span>${creatureMarkup(u.templateId||u.role.toLowerCase().replace(/[^a-z]/g,'').slice(0,8),u.star||1)}<span class="unit-name">${u.name}</span><span class="health-track"><i style="width:${hp}%"></i></span>`;
   if(u.team==='ally'&&u.range>1)el.innerHTML+=`<span class="mana-track"><i style="width:${Math.min(100,u.mana||0)}%"></i></span>`;
   return el;
 }
@@ -138,10 +150,10 @@ function renderAll(){
 function spawnEnemies(){
   const count=Math.min(2+Math.ceil(state.round/2),7);const list=[];
   for(let i=0;i<count;i++){
-    const base=ENEMIES[(i+state.round-1)%ENEMIES.length];const scale=1+(state.round-1)*.12;const e={uid:uid++,name:base.name,emoji:base.emoji,role:'WILD',trait:'Wild',color:base.color,glow:'#794c3f',hp:Math.round(base.hp*scale),maxHp:Math.round(base.hp*scale),atk:Math.round(base.atk*scale),range:base.range,speed:2,star:1,team:'enemy',x:(i*3+1)%8,y:Math.floor(i/4),cd:0,mana:0};
+    const base=ENEMIES[(i+state.round-1)%ENEMIES.length];const scale=1+(state.round-1)*.12;const e={uid:uid++,templateId:base.id,name:base.name,emoji:base.emoji,role:'WILD',trait:'Wild',color:base.color,glow:'#794c3f',hp:Math.round(base.hp*scale),maxHp:Math.round(base.hp*scale),atk:Math.round(base.atk*scale),range:base.range,speed:2,star:1,team:'enemy',x:(i*3+1)%8,y:Math.floor(i/4),cd:0,mana:0};
     while(state.units.some(u=>u.x===e.x&&u.y===e.y)){e.x=(e.x+1)%8;}list.push(e);
   }
-  if(state.round%5===0){const boss={uid:uid++,name:'Thornheart',emoji:'🌳',role:'ELITE',trait:'Wild',color:'#b8a366',glow:'#635733',hp:650+state.round*45,maxHp:650+state.round*45,atk:58+state.round*4,range:1,speed:3,star:2,team:'enemy',x:3,y:0,cd:0,mana:0};list.push(boss);}
+  if(state.round%5===0){const boss={uid:uid++,templateId:'thornheart',name:'Thornheart',emoji:'🌳',role:'ELITE',trait:'Wild',color:'#b8a366',glow:'#635733',hp:650+state.round*45,maxHp:650+state.round*45,atk:58+state.round*4,range:1,speed:3,star:2,team:'enemy',x:3,y:0,cd:0,mana:0};list.push(boss);}
   state.units.push(...list);
 }
 function startBattle(){
@@ -151,6 +163,23 @@ function startBattle(){
   log(`The creatures emerge from the mist. Your squad moves to engage.`);renderAll();state.combatTimer=setInterval(combatStep,720);
 }
 function distance(a,b){return Math.abs(a.x-b.x)+Math.abs(a.y-b.y);}
+function combatEffect(attacker,target,damage){
+  const unitById=id=>document.querySelector(`.unit[data-uid="${id}"]`);
+  const a=unitById(attacker.uid),t=unitById(target.uid);
+  if(a){a.classList.remove('attack-swing','ability-cast');void a.offsetWidth;a.classList.add(attacker.range>1?'ability-cast':'attack-swing');}
+  if(t){t.classList.remove('hit-flash');void t.offsetWidth;t.classList.add('hit-flash');spawnFloat(t,damage,damage>=attacker.atk*1.5);}
+  if(attacker.range>1&&a&&t){spawnProjectile(a,t,attacker.color||'#82d9ff');}
+  if(damage>=attacker.atk*1.5)boardEl.classList.add('shake');
+  setTimeout(()=>{a&&a.classList.remove('attack-swing','ability-cast');t&&t.classList.remove('hit-flash');boardEl.classList.remove('shake');},520);
+}
+function spawnFloat(target,damage,crit=false){
+  const n=document.createElement('span');n.className=`float-number${crit?' crit':''}`;n.textContent=`${crit?'✦ ':''}${Math.round(damage)}`;target.appendChild(n);setTimeout(()=>n.remove(),800);
+}
+function spawnProjectile(from,to,color){
+  const fx=document.createElement('span');fx.className='combat-projectile';fx.style.setProperty('--shot-color',color);
+  const a=from.getBoundingRect?.()||from.getBoundingClientRect(),b=to.getBoundingClientRect();
+  fx.style.left=`${a.left+a.width/2}px`;fx.style.top=`${a.top+a.height/2}px`;fx.style.setProperty('--dx',`${b.left+a.width/2-a.left-a.width/2}px`);fx.style.setProperty('--dy',`${b.top+a.height/2-a.top-a.height/2}px`);document.body.appendChild(fx);setTimeout(()=>fx.remove(),430);
+}
 function combatStep(){
   if(state.phase!=='battle')return;state.turn++;
   const alive=state.units.filter(u=>u.hp>0);
@@ -160,7 +189,7 @@ function combatStep(){
   alive.forEach(u=>{
     const targets=u.team==='ally'?enemies:allies;if(!targets.length)return;
     let target=targets.sort((a,b)=>distance(u,a)-distance(u,b))[0];
-    if(distance(u,target)<=u.range){u.cd--;if(u.cd<=0){let damage=u.atk*(u.star===2?1:1);const same=state.units.filter(v=>v.hp>0&&v.team===u.team&&v.trait===u.trait).length;if(u.team==='ally'&&same>=2)damage*=1.12;target.hp-=damage;u.cd=u.speed;u.mana=Math.min(100,(u.mana||0)+35);actions.push(`${u.name} strikes ${target.name} for ${Math.round(damage)}.`);}}
+    if(distance(u,target)<=u.range){u.cd--;if(u.cd<=0){let damage=u.atk*(u.star===2?1:1);const same=state.units.filter(v=>v.hp>0&&v.team===u.team&&v.trait===u.trait).length;if(u.team==='ally'&&same>=2)damage*=1.12;target.hp-=damage;u.cd=u.speed;u.mana=Math.min(100,(u.mana||0)+35);actions.push(`${u.name} strikes ${target.name} for ${Math.round(damage)}.`);combatEffect(u,target,damage);}}
     else{
       const opts=[[0,1],[1,0],[0,-1],[-1,0],[1,1],[-1,1],[1,-1],[-1,-1]].map(([dx,dy])=>({x:u.x+dx,y:u.y+dy})).filter(p=>p.x>=0&&p.x<8&&p.y>=0&&p.y<6&&!alive.some(v=>v!==u&&v.x===p.x&&v.y===p.y));
       opts.sort((a,b)=>Math.abs(a.x-target.x)+Math.abs(a.y-target.y)-(Math.abs(b.x-target.x)+Math.abs(b.y-target.y)));
